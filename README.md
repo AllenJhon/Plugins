@@ -14,7 +14,7 @@ https://raw.githubusercontent.com/AllenJhon/Plugins/main/repo.json
 
 | 插件 | 版本 | 说明 |
 | --- | --- | --- |
-| 灵动岛通知 · Notisland（液态玻璃背景） | `1.0-zh2-glass16` | 系统液态玻璃背景，清透 / 常规两种样式 |
+| 灵动岛通知 · Notisland（液态玻璃背景） | `1.0-zh2-glass17` | 系统液态玻璃背景，清透 / 常规两种样式 |
 | 状态栏胶囊 · 双卡胶囊 DuoBar | `1.2.4-zh16` | 电量、双卡信号、下载网速，宽度自适应 |
 
 ## 说明
@@ -27,9 +27,11 @@ https://raw.githubusercontent.com/AllenJhon/Plugins/main/repo.json
 - 可隐藏充电时灵动岛「正在充电」横幅（设置开关，默认开）
 - 可隐藏耳机连接时灵动岛耳机动画（设置开关，默认开）
 - 可隐藏静音切换时灵动岛静音提示（设置开关，默认开）
-- 充电/耳机/静音分开关选择性拦截，借鉴 NoIslandActivities 的视图遮罩+防重显兜底，不一刀切杀实时活动
+- 禁止一切实时活动（开关默认开）：NoIsland 一刀切硬隐藏灵动岛窗口/容器/幕布并防重显；本插件通知时临时恢复液态玻璃，结束重新隐藏；关开关恢复实时活动
+- 充电/耳机/静音分开关拦截
+- 玻璃只作用于本插件通知，不作用于实时活动
 - 关玻璃开关或关插件，恢复黑色灵动岛
-- 勿与原版 Notisland、GlassIsland 同时启用
+- 勿与原版 Notisland、GlassIsland、NoIslandActivities 同时启用
 
 ### 双卡胶囊
 
