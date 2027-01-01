@@ -8,7 +8,7 @@
 //  * Once the element shows it, the hidden banner is let go: SpringBoard's next banner comes at once.
 //  * A tap on the element runs the banner's own action (else opens its app).
 // Every step is logged with "[Notisland]".
-const VERSION = "1.0-glass5";
+const VERSION = "1.0-glass6";
 
 const NATIVE_ID = "com.yangjiii.island.native";
 const CLIENT_ID = "com.yangjiii.island";
@@ -350,6 +350,10 @@ function nativeHide(why) {
     nat.goneAt = now();
     Q(a, "invalidateWithReason:", why);
     say(`element removed (${why}, ${f1(nat.goneAt - nat.openAt)} s open)`);
+    // the island retracts over ~0.4 s; re-check once it is idle so the
+    // capsule's highlight rim does not stay behind on the idle pill
+    after(0.45, () => { try { glassApply(); } catch (e) {} });
+    after(1.0, () => { try { glassApply(); } catch (e) {} });
     after(1.5, () => { if (nat.el === el && !nat.assert) { nat.el = null; nat.keep = null; } });
 }
 // the element goes, with its (hidden) banner: SpringBoard then shows its next banner at once
@@ -471,7 +475,7 @@ function natAvApply(g, n) {
 function nativeWatch(g, n) {               // every 0.4 s while it is shown
     if (g !== nat.gen || !nat.el) return;
     const m = natMode(), was = nat.lastMode, changed = m !== was;
-    if (changed) say(`element ${f1(now() - nat.openAt)} s: mode ${m}`);
+    if (changed) { say(`element ${f1(now() - nat.openAt)} s: mode ${m}`); after(0.45, () => { try { glassApply(); } catch (e) {} }); }
     // SpringBoard closes a large element itself ~3 s after it opened (3 -> 0): ours ends then, with its banner
     if (was === 3 && (m === 0 || m === -1)) {
         nat.lastMode = m;
@@ -741,6 +745,13 @@ function capsuleIn(v) {
     for (const sub of list(Q(v, "subviews"))) if (Q(sub, "tag") === CAPSULE_TAG) return sub;
     return null;
 }
+// idle pill is ~126x37; compact is wider than 140, expanded taller than 44
+// (same thresholds as islandRect). The highlight rim belongs to the shown
+// element only: at idle it read as a leftover outline after retracting.
+function capsuleActive(v) {
+    const b = Q(v, "bounds");
+    return Array.isArray(b) && (b[2] > 140 || b[3] > 44);
+}
 function styleCapsule(v) {
     const b = Q(v, "bounds");
     if (!Array.isArray(b) || b[2] < 10 || b[3] < 10) return;
@@ -762,8 +773,9 @@ function styleCapsule(v) {
     Q(layer, "setCornerRadius:", radius);
     Q(layer, "setCornerCurve:", "continuous");
     Q(layer, "setMasksToBounds:", true);
-    Q(layer, "setBorderWidth:", 1);
-    Q(layer, "setBorderColor:", Q(rgb(1, 1, 1, 0.38), "CGColor"));
+    const active = capsuleActive(v);
+    Q(layer, "setBorderWidth:", active ? 1 : 0);
+    Q(layer, "setBorderColor:", Q(rgb(1, 1, 1, active ? 0.38 : 0), "CGColor"));
     // the key-line view itself: same capsule outline, no square corners showing
     const kl = Q(v, "layer");
     Q(kl, "setCornerRadius:", radius);
@@ -776,10 +788,14 @@ function removeCapsule(v) {
 }
 function glassStyleView(v) {
     if (glassWant()) {
-        if (Q(v, "sbh_hasGlass") !== true) Q(v, "sbh_applyGlass");
-        Q(v, "setAlpha:", 1);
+        if (capsuleActive(v)) {
+            if (Q(v, "sbh_hasGlass") !== true) Q(v, "sbh_applyGlass");
+            Q(v, "setAlpha:", 1);
+        } else if (Q(v, "sbh_hasGlass") === true) {
+            Q(v, "sbh_removeGlass");   // its rim is the leftover outline at idle
+        }
         clearBlackFill(v);          // opaque black under the blur would kill the frost
-        styleCapsule(v);
+        styleCapsule(v);            // border only while shown, none at idle
     } else {
         removeCapsule(v);
         if (Q(v, "sbh_hasGlass") === true) Q(v, "sbh_removeGlass");
@@ -894,6 +910,7 @@ hook("SBSystemApertureContainerView", "setKeyLineMode:", (self, orig, mode) => {
     orig(mode);
     for (const v of keyLineViews(self)) glassStyleView(v);
     if (glassWant()) clearContainerBackground(self);
+    after(0.45, () => { try { glassApply(); } catch (e) {} });   // retract finished: drop any rim
 });
 
 // ---------------------------------------------------------------- hooks
