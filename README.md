@@ -1,4 +1,6 @@
-# Notisland 液态玻璃背景（jinsb）
+# Allen插件源
+
+Notisland 液态玻璃背景（jinsb）
 
 灵动岛通知 Notisland（YangJiiii 版，★推荐）背景改为半透明液态玻璃，合并 Hann 的 GlassIsland 做法：对 `SBSystemApertureContainerView` 的两个 key-line 背景视图调用 SpringBoard 自带 `sbh_applyClearGlass` / `sbh_applyGlass`。
 
