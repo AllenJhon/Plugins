@@ -8,7 +8,7 @@
 //  * Once the element shows it, the hidden banner is let go: SpringBoard's next banner comes at once.
 //  * A tap on the element runs the banner's own action (else opens its app).
 // Every step is logged with "[Notisland]".
-const VERSION = "1.0-glass9";
+const VERSION = "1.0-glass10";
 
 const NATIVE_ID = "com.yangjiii.island.native";
 const CLIENT_ID = "com.yangjiii.island";
@@ -765,8 +765,10 @@ function styleCapsule(v) {
         Q(v, "setBackgroundColor:", null);
         return;
     }
+    // 16 = systemUltraThinMaterialDark. (10 is systemChromeMaterial: the
+    // most opaque, grey material -- that was the grey, non-transparent fill.)
+    const effect = Q(K("UIBlurEffect"), "effectWithStyle:", 16);
     if (!cap) {
-        const effect = Q(K("UIBlurEffect"), "effectWithStyle:", 10);  // systemUltraThinMaterialDark
         cap = effect ? M(alloc("UIVisualEffectView"), "initWithEffect:", effect) : null;
         if (!cap) { say("glass: no blur effect view"); return; }
         Q(cap, "setTag:", CAPSULE_TAG);
@@ -775,18 +777,22 @@ function styleCapsule(v) {
         Q(v, "insertSubview:atIndex:", cap, 0);
         say("glass: dark frosted capsule added");
     }
+    if (effect) Q(cap, "setEffect:", effect);   // old grey capsule picks up the clear material
     Q(cap, "setHidden:", false);
+    Q(cap, "setOpaque:", false);
     // No highlight rim at all: capsule is full-size and the key-line view
     // behind it stays clear, so no outline shows shown or at idle.
     const inset = 0;
     Q(cap, "setFrame:", [0, 0, b[2], b[3]]);
     Q(v, "setBackgroundColor:", null);
-    const dark = (cfg.glassOpacity / 100) * (cfg.glassStyle === "常规" ? 0.85 : 0.55);
+    const dark = (cfg.glassOpacity / 100) * (cfg.glassStyle === "常规" ? 0.45 : 0.25);
     Q(cap, "setBackgroundColor:", rgb(0.05, 0.05, 0.07, dark));
     const layer = Q(cap, "layer"), radius = Math.min(b[2], b[3]) / 2;
     Q(layer, "setCornerRadius:", Math.max(0, radius - inset));
     Q(layer, "setCornerCurve:", "continuous");
     Q(layer, "setMasksToBounds:", true);
+    Q(layer, "setBorderWidth:", 0);            // no highlight rim, ever
+    Q(layer, "setShadowOpacity:", 0);
     // the key-line view itself: same capsule outline, no square corners showing
     const kl = Q(v, "layer");
     Q(kl, "setCornerRadius:", radius);
