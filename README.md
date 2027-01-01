@@ -14,7 +14,7 @@ https://raw.githubusercontent.com/AllenJhon/Plugins/main/repo.json
 
 | 插件 | 版本 | 说明 |
 | --- | --- | --- |
-| 灵动岛通知 · Notisland（液态玻璃背景） | `1.0-zh2-glass12` | 系统液态玻璃背景，清透 / 常规两种样式 |
+| 灵动岛通知 · Notisland（液态玻璃背景） | `1.0-zh2-glass13` | 系统液态玻璃背景，清透 / 常规两种样式 |
 | 状态栏胶囊 · 双卡胶囊 DuoBar | `1.2.4-zh13` | 电量、双卡信号、下载网速，宽度自适应 |
 
 ## 说明
