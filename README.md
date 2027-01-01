@@ -21,3 +21,8 @@ https://raw.githubusercontent.com/AllenJhon/Plugins/main/repo.json
 
 来源：https://raw.githubusercontent.com/007over/jinsb-zh/main/repo.json
 包 SHA256：`69adca5cdc227e37843229653d4251f8b005d92a7db34aaaf5bacd345be224e3`
+
+## 插件列表
+- 灵动岛通知 · Notisland（液态玻璃背景）`1.0-zh2-glass9`
+- 状态栏胶囊 · ★最优 双卡胶囊 · DuoBar `1.2.4-zh6`（Lober26 · 007over汉化）：电量、双卡信号、Wi-Fi/蜂窝类型；勿与其他 DuoBar 同时启用
+- 彩色角标 · ColorBadge `1.3.2-zh1`（YV5B0 · 007over汉化）：角标按 App 颜色显示，也可统一颜色
