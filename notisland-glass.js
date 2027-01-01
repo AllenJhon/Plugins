@@ -8,7 +8,7 @@
 //  * Once the element shows it, the hidden banner is let go: SpringBoard's next banner comes at once.
 //  * A tap on the element runs the banner's own action (else opens its app).
 // Every step is logged with "[Notisland]".
-const VERSION = "1.0-glass4";
+const VERSION = "1.0-glass5";
 
 const NATIVE_ID = "com.yangjiii.island.native";
 const CLIENT_ID = "com.yangjiii.island";
@@ -733,14 +733,55 @@ function keyLineViews(container) {
     }
     return out;
 }
+// Dark frosted capsule: a blur effect view pinned inside each key-line view,
+// dark translucent fill over it, highlight rim, fully rounded ends. The
+// opacity slider is the dark fill strength; 清透 is lighter than 常规.
+const CAPSULE_TAG = 0x474c4153;
+function capsuleIn(v) {
+    for (const sub of list(Q(v, "subviews"))) if (Q(sub, "tag") === CAPSULE_TAG) return sub;
+    return null;
+}
+function styleCapsule(v) {
+    const b = Q(v, "bounds");
+    if (!Array.isArray(b) || b[2] < 10 || b[3] < 10) return;
+    let cap = capsuleIn(v);
+    if (!cap) {
+        const effect = Q(K("UIBlurEffect"), "effectWithStyle:", 10);  // systemUltraThinMaterialDark
+        cap = effect ? M(alloc("UIVisualEffectView"), "initWithEffect:", effect) : null;
+        if (!cap) { say("glass: no blur effect view"); return; }
+        Q(cap, "setTag:", CAPSULE_TAG);
+        Q(cap, "setUserInteractionEnabled:", false);
+        Q(cap, "setAutoresizingMask:", 18);                            // flexible width + height
+        Q(v, "insertSubview:atIndex:", cap, 0);
+        say("glass: dark frosted capsule added");
+    }
+    Q(cap, "setFrame:", [0, 0, b[2], b[3]]);
+    const dark = (cfg.glassOpacity / 100) * (cfg.glassStyle === "常规" ? 0.85 : 0.55);
+    Q(cap, "setBackgroundColor:", rgb(0.05, 0.05, 0.07, dark));
+    const layer = Q(cap, "layer"), radius = Math.min(b[2], b[3]) / 2;
+    Q(layer, "setCornerRadius:", radius);
+    Q(layer, "setCornerCurve:", "continuous");
+    Q(layer, "setMasksToBounds:", true);
+    Q(layer, "setBorderWidth:", 1);
+    Q(layer, "setBorderColor:", Q(rgb(1, 1, 1, 0.38), "CGColor"));
+    // the key-line view itself: same capsule outline, no square corners showing
+    const kl = Q(v, "layer");
+    Q(kl, "setCornerRadius:", radius);
+    Q(kl, "setCornerCurve:", "continuous");
+    Q(kl, "setMasksToBounds:", true);
+}
+function removeCapsule(v) {
+    const cap = capsuleIn(v);
+    if (cap) Q(cap, "removeFromSuperview");
+}
 function glassStyleView(v) {
     if (glassWant()) {
-        if (glassStyleApplied && glassStyleApplied !== cfg.glassStyle && Q(v, "sbh_hasGlass") === true)
-            Q(v, "sbh_removeGlass");
-        if (Q(v, "sbh_hasGlass") !== true)
-            Q(v, cfg.glassStyle === "常规" ? "sbh_applyGlass" : "sbh_applyClearGlass");
-        Q(v, "setAlpha:", cfg.glassOpacity / 100);
+        if (Q(v, "sbh_hasGlass") !== true) Q(v, "sbh_applyGlass");
+        Q(v, "setAlpha:", 1);
+        clearBlackFill(v);          // opaque black under the blur would kill the frost
+        styleCapsule(v);
     } else {
+        removeCapsule(v);
         if (Q(v, "sbh_hasGlass") === true) Q(v, "sbh_removeGlass");
         Q(v, "setAlpha:", 1);
     }
