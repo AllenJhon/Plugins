@@ -8,7 +8,7 @@
 //  * Once the element shows it, the hidden banner is let go: SpringBoard's next banner comes at once.
 //  * A tap on the element runs the banner's own action (else opens its app).
 // Every step is logged with "[Notisland]".
-const VERSION = "1.0-glass10";
+const VERSION = "1.0-glass11";
 
 const NATIVE_ID = "com.yangjiii.island.native";
 const CLIENT_ID = "com.yangjiii.island";
@@ -737,17 +737,39 @@ function keyLineViews(container) {
     }
     return out;
 }
-// Dark frosted capsule: a blur effect view pinned inside each key-line view,
-// dark translucent fill over it, no highlight rim, fully rounded ends. The
-// opacity slider is the dark fill strength; 清透 is lighter than 常规.
+// System Liquid Glass capsule (Apple, iOS 26+): UIGlassEffect in a
+// UIVisualEffectView. 清透 = UIGlassEffectStyleClear (1, high transparency,
+// for media backgrounds); 常规 = UIGlassEffectStyleRegular (0). The class is
+// looked up at runtime (jinsb JS has no SDK link); +effectWithStyle: is the
+// initializer (a bare init leaves the material unresolved). Clear glass over
+// bright content needs a dimming layer (~35% per Apple) for legibility: ours
+// lives in the effect view's contentView, scaled by the opacity slider, so
+// the effect view itself stays alpha 1 with no grey fill and no rim we add.
+// No UIGlassEffect (pre-iOS 26): fall back to UIBlurEffect style 16
+// (systemUltraThinMaterialDark; 10 is systemChromeMaterial, the grey one).
 const CAPSULE_TAG = 0x474c4153;
+const DIM_TAG = 0x474c4449;
+let glassEffectKind = "";                  // "clear" | "regular" | "blur16"
+function makeGlassEffect() {
+    const wantClear = cfg.glassStyle !== "常规";
+    const style = wantClear ? 1 : 0;       // UIGlassEffectStyleClear / Regular
+    const k = K("UIGlassEffect");
+    if (k) {
+        let e = null;
+        if (has(k, "effectWithStyle:")) e = Q(k, "effectWithStyle:", style);
+        if (!e) { const a = Q(k, "alloc"); if (a && has(a, "initWithStyle:")) e = Q(a, "initWithStyle:", style); }
+        if (e) { glassEffectKind = wantClear ? "clear" : "regular"; return e; }
+    }
+    glassEffectKind = "blur16";
+    return Q(K("UIBlurEffect"), "effectWithStyle:", 16);
+}
 function capsuleIn(v) {
     for (const sub of list(Q(v, "subviews"))) if (Q(sub, "tag") === CAPSULE_TAG) return sub;
     return null;
 }
 // idle pill is ~126x37; compact is wider than 140, expanded taller than 44
-// (same thresholds as islandRect). The highlight rim belongs to the shown
-// element only: at idle it read as a leftover outline after retracting.
+// (same thresholds as islandRect). At idle the capsule hides entirely: left
+// visible its edge reads as a leftover outline after retracting.
 function capsuleActive(v) {
     const b = Q(v, "bounds");
     return Array.isArray(b) && (b[2] > 140 || b[3] > 44);
@@ -758,40 +780,73 @@ function styleCapsule(v) {
     const active = capsuleActive(v);
     let cap = capsuleIn(v);
     if (!active) {
-        // Idle: hide the frost capsule itself, not just its rim. Left visible
-        // over the idle pill its blur edge reads as a leftover highlight
-        // outline after the notification retracts.
         if (cap) Q(cap, "setHidden:", true);
         Q(v, "setBackgroundColor:", null);
         return;
     }
-    // 16 = systemUltraThinMaterialDark. (10 is systemChromeMaterial: the
-    // most opaque, grey material -- that was the grey, non-transparent fill.)
-    const effect = Q(K("UIBlurEffect"), "effectWithStyle:", 16);
+    const effect = makeGlassEffect();
     if (!cap) {
         cap = effect ? M(alloc("UIVisualEffectView"), "initWithEffect:", effect) : null;
-        if (!cap) { say("glass: no blur effect view"); return; }
+        if (!cap) { say("glass: no visual effect view"); return; }
         Q(cap, "setTag:", CAPSULE_TAG);
         Q(cap, "setUserInteractionEnabled:", false);
         Q(cap, "setAutoresizingMask:", 18);                            // flexible width + height
         Q(v, "insertSubview:atIndex:", cap, 0);
-        say("glass: dark frosted capsule added");
+        say(`glass: system liquid glass capsule added (${glassEffectKind})`);
+    } else if (effect) {
+        // Re-apply only when the material actually changes (old grey/blur
+        // capsule, or 清透<->常规 switch), never every styling pass.
+        const cur = Q(cap, "effect");
+        const curIsGlass = !!cur && cname(cur).includes("Glass");
+        const wantGlass = glassEffectKind !== "blur16";
+        const curStyle = curIsGlass ? Q(cur, "style") : null;
+        const wantStyle = cfg.glassStyle === "常规" ? 0 : 1;
+        if (curIsGlass !== wantGlass || (wantGlass && curStyle !== null && curStyle !== wantStyle))
+            Q(cap, "setEffect:", effect);
     }
-    if (effect) Q(cap, "setEffect:", effect);   // old grey capsule picks up the clear material
     Q(cap, "setHidden:", false);
+    Q(cap, "setAlpha:", 1);                // Apple: keep effect view alpha 1
     Q(cap, "setOpaque:", false);
-    // No highlight rim at all: capsule is full-size and the key-line view
-    // behind it stays clear, so no outline shows shown or at idle.
-    const inset = 0;
+    Q(cap, "setBackgroundColor:", null);   // no grey fill over the glass
+    Q(cap, "setClipsToBounds:", true);
+    const radius = Math.min(b[2], b[3]) / 2;
     Q(cap, "setFrame:", [0, 0, b[2], b[3]]);
     Q(v, "setBackgroundColor:", null);
-    const dark = (cfg.glassOpacity / 100) * (cfg.glassStyle === "常规" ? 0.45 : 0.25);
-    Q(cap, "setBackgroundColor:", rgb(0.05, 0.05, 0.07, dark));
-    const layer = Q(cap, "layer"), radius = Math.min(b[2], b[3]) / 2;
-    Q(layer, "setCornerRadius:", Math.max(0, radius - inset));
+    // Dimming layer in contentView (content belongs there, not on the effect
+    // view): clear glass is highly transparent, so bright wallpaper behind
+    // white text needs this. Slider 60% 清透 -> 0.21, max 0.35 (Apple's
+    // bright-media guidance); 常规 regular glass needs less, capped lower.
+    const content = Q(cap, "contentView");
+    if (content) {
+        let dim = null;
+        for (const sub of list(Q(content, "subviews"))) if (Q(sub, "tag") === DIM_TAG) dim = sub;
+        if (!dim) {
+            dim = M(alloc("UIView"), "initWithFrame:", [0, 0, b[2], b[3]]);
+            if (dim) {
+                Q(dim, "setTag:", DIM_TAG);
+                Q(dim, "setUserInteractionEnabled:", false);
+                Q(dim, "setAutoresizingMask:", 18);
+                Q(content, "addSubview:", dim);
+            }
+        }
+        if (dim) {
+            const dark = (cfg.glassOpacity / 100) * (cfg.glassStyle === "常规" ? 0.25 : 0.35);
+            Q(dim, "setFrame:", [0, 0, b[2], b[3]]);
+            Q(dim, "setBackgroundColor:", rgb(0, 0, 0, dark));
+            Q(dim, "setOpaque:", false);
+            const dl = Q(dim, "layer");
+            Q(dl, "setCornerRadius:", radius);
+            Q(dl, "setCornerCurve:", "continuous");
+            Q(dl, "setMasksToBounds:", true);
+            Q(dl, "setBorderWidth:", 0);
+            Q(dl, "setShadowOpacity:", 0);
+        }
+    }
+    const layer = Q(cap, "layer");
+    Q(layer, "setCornerRadius:", radius);
     Q(layer, "setCornerCurve:", "continuous");
     Q(layer, "setMasksToBounds:", true);
-    Q(layer, "setBorderWidth:", 0);            // no highlight rim, ever
+    Q(layer, "setBorderWidth:", 0);            // no highlight rim we add, ever
     Q(layer, "setShadowOpacity:", 0);
     // the key-line view itself: same capsule outline, no square corners showing
     const kl = Q(v, "layer");
@@ -913,7 +968,7 @@ function glassApply() {
     } catch (e) { say(`glass: ${e}`); }
     glassStyleApplied = glassWant() ? cfg.glassStyle : null;
     const told = `${n} keyline, ${bg} bg cleared, gainmap ${gainMapView ? "yes" : "no"}/` +
-        `${glassWant() ? cfg.glassStyle + " " + cfg.glassOpacity + "%" : "off"}`;
+        `${glassWant() ? cfg.glassStyle + " " + cfg.glassOpacity + "% " + (glassEffectKind || "?") : "off"}`;
     if (told !== glassTold) { glassTold = told; say(`glass background: ${told}`); }
     return n;
 }
