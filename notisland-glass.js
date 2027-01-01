@@ -8,7 +8,7 @@
 //  * Once the element shows it, the hidden banner is let go: SpringBoard's next banner comes at once.
 //  * A tap on the element runs the banner's own action (else opens its app).
 // Every step is logged with "[Notisland]".
-const VERSION = "1.0-glass7";
+const VERSION = "1.0-glass8";
 
 const NATIVE_ID = "com.yangjiii.island.native";
 const CLIENT_ID = "com.yangjiii.island";
@@ -755,7 +755,16 @@ function capsuleActive(v) {
 function styleCapsule(v) {
     const b = Q(v, "bounds");
     if (!Array.isArray(b) || b[2] < 10 || b[3] < 10) return;
+    const active = capsuleActive(v);
     let cap = capsuleIn(v);
+    if (!active) {
+        // Idle: hide the frost capsule itself, not just its rim. Left visible
+        // over the idle pill its blur edge reads as a leftover highlight
+        // outline after the notification retracts.
+        if (cap) Q(cap, "setHidden:", true);
+        Q(v, "setBackgroundColor:", null);
+        return;
+    }
     if (!cap) {
         const effect = Q(K("UIBlurEffect"), "effectWithStyle:", 10);  // systemUltraThinMaterialDark
         cap = effect ? M(alloc("UIVisualEffectView"), "initWithEffect:", effect) : null;
@@ -766,15 +775,15 @@ function styleCapsule(v) {
         Q(v, "insertSubview:atIndex:", cap, 0);
         say("glass: dark frosted capsule added");
     }
-    const active = capsuleActive(v);
+    Q(cap, "setHidden:", false);
     // Highlight rim without CALayer borderColor: passing a CGColor through
     // the jinsb bridge crashes SpringBoard. Inset the capsule by 1pt while
     // shown and paint the key-line view behind it translucent white, which
     // leaves exactly that 1pt rim visible; at idle the capsule is full-size
     // again and the backing is cleared, so no outline is left behind.
-    const inset = active ? 1 : 0;
+    const inset = 1;
     Q(cap, "setFrame:", [inset, inset, b[2] - inset * 2, b[3] - inset * 2]);
-    Q(v, "setBackgroundColor:", active ? rgb(1, 1, 1, 0.38) : null);
+    Q(v, "setBackgroundColor:", rgb(1, 1, 1, 0.38));
     const dark = (cfg.glassOpacity / 100) * (cfg.glassStyle === "常规" ? 0.85 : 0.55);
     Q(cap, "setBackgroundColor:", rgb(0.05, 0.05, 0.07, dark));
     const layer = Q(cap, "layer"), radius = Math.min(b[2], b[3]) / 2;
@@ -916,7 +925,8 @@ hook("SBSystemApertureContainerView", "setKeyLineMode:", (self, orig, mode) => {
     orig(mode);
     for (const v of keyLineViews(self)) glassStyleView(v);
     if (glassWant()) clearContainerBackground(self);
-    after(0.45, () => { try { glassApply(); } catch (e) {} });   // retract finished: drop any rim
+    // retract animation: re-check as it shrinks so rim/capsule drop at idle
+    for (const d of [0.25, 0.45, 0.8, 1.2]) after(d, () => { try { glassApply(); } catch (e) {} });
 });
 
 // ---------------------------------------------------------------- hooks
@@ -953,7 +963,7 @@ const hTap = hook("SAUIElementViewController", "handleElementTap:", (self, orig,
 loadSettings();
 glassApply();
 after(2, glassApply);
-every(5, glassApply);
+every(2, glassApply);   // idle cleanup must not wait 5 s
 // The test switch is a trigger, not a level: it must fire when turned on and
 // then reset itself, or it latches. Latched on across an install/reload, the
 // old flip check initialised lastTest to true and no later toggle produced an
