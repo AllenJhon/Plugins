@@ -2,6 +2,8 @@
 
 灵动岛通知 Notisland（YangJiiii 版，★推荐）背景改为半透明液态玻璃，合并 Hann 的 GlassIsland 做法：对 `SBSystemApertureContainerView` 的两个 key-line 背景视图调用 SpringBoard 自带 `sbh_applyClearGlass` / `sbh_applyGlass`。
 
+版本 `1.0-zh2-glass2`：修复测试开关（拨动必触发示例，含轮询兜底）。
+
 ## 设置
 - 液态玻璃背景：开关，默认开
 - 玻璃不透明度：10–100%，默认 60%
@@ -16,4 +18,4 @@ https://raw.githubusercontent.com/AllenJhon/Plugins/main/repo.json
 ```
 
 来源：https://raw.githubusercontent.com/007over/jinsb-zh/main/repo.json
-包 SHA256：`a7c3c1eb68c06031f3213ef5fdb9cc9f0a9490cbdd55f4428e13dc07935814d1`
+包 SHA256：`2776d5648ec7e4bab48840cdd50174e90763ae7d9e30541265f9863df30918af`
