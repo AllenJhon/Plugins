@@ -4,7 +4,7 @@ Notisland 液态玻璃背景（jinsb）
 
 灵动岛通知 Notisland（YangJiiii 版，★推荐）背景改为半透明液态玻璃，合并 Hann 的 GlassIsland 做法：对 `SBSystemApertureContainerView` 的两个 key-line 背景视图调用 SpringBoard 自带 `sbh_applyClearGlass` / `sbh_applyGlass`。
 
-版本 `1.0-zh2-glass6`：半透明深色毛玻璃胶囊（blur + 深色填充 + 高光描边 + 圆角）；高光描边只在通知展开/compact 显示，灵动岛收回 idle 后自动去掉描边与玻璃 rim，不残留轮廓。含 glass4 清黑底/gain map 与 glass3 测试开关修复。
+版本 `1.0-zh2-glass7`：半透明深色毛玻璃胶囊（blur + 深色填充 + 高光描边 + 圆角）；高光描边只在通知展开/compact 显示，灵动岛收回 idle 后自动去掉描边与玻璃 rim，不残留轮廓。含 glass4 清黑底/gain map 与 glass3 测试开关修复。
 
 ## 设置
 - 液态玻璃背景：开关，默认开

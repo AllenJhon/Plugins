@@ -8,7 +8,7 @@
 //  * Once the element shows it, the hidden banner is let go: SpringBoard's next banner comes at once.
 //  * A tap on the element runs the banner's own action (else opens its app).
 // Every step is logged with "[Notisland]".
-const VERSION = "1.0-glass6";
+const VERSION = "1.0-glass7";
 
 const NATIVE_ID = "com.yangjiii.island.native";
 const CLIENT_ID = "com.yangjiii.island";
@@ -766,16 +766,21 @@ function styleCapsule(v) {
         Q(v, "insertSubview:atIndex:", cap, 0);
         say("glass: dark frosted capsule added");
     }
-    Q(cap, "setFrame:", [0, 0, b[2], b[3]]);
+    const active = capsuleActive(v);
+    // Highlight rim without CALayer borderColor: passing a CGColor through
+    // the jinsb bridge crashes SpringBoard. Inset the capsule by 1pt while
+    // shown and paint the key-line view behind it translucent white, which
+    // leaves exactly that 1pt rim visible; at idle the capsule is full-size
+    // again and the backing is cleared, so no outline is left behind.
+    const inset = active ? 1 : 0;
+    Q(cap, "setFrame:", [inset, inset, b[2] - inset * 2, b[3] - inset * 2]);
+    Q(v, "setBackgroundColor:", active ? rgb(1, 1, 1, 0.38) : null);
     const dark = (cfg.glassOpacity / 100) * (cfg.glassStyle === "常规" ? 0.85 : 0.55);
     Q(cap, "setBackgroundColor:", rgb(0.05, 0.05, 0.07, dark));
     const layer = Q(cap, "layer"), radius = Math.min(b[2], b[3]) / 2;
-    Q(layer, "setCornerRadius:", radius);
+    Q(layer, "setCornerRadius:", Math.max(0, radius - inset));
     Q(layer, "setCornerCurve:", "continuous");
     Q(layer, "setMasksToBounds:", true);
-    const active = capsuleActive(v);
-    Q(layer, "setBorderWidth:", active ? 1 : 0);
-    Q(layer, "setBorderColor:", Q(rgb(1, 1, 1, active ? 0.38 : 0), "CGColor"));
     // the key-line view itself: same capsule outline, no square corners showing
     const kl = Q(v, "layer");
     Q(kl, "setCornerRadius:", radius);
@@ -798,6 +803,7 @@ function glassStyleView(v) {
         styleCapsule(v);            // border only while shown, none at idle
     } else {
         removeCapsule(v);
+        Q(v, "setBackgroundColor:", null);   // drop the highlight-rim backing
         if (Q(v, "sbh_hasGlass") === true) Q(v, "sbh_removeGlass");
         Q(v, "setAlpha:", 1);
     }
