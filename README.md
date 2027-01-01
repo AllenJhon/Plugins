@@ -14,7 +14,7 @@ https://raw.githubusercontent.com/AllenJhon/Plugins/main/repo.json
 
 | 插件 | 版本 | 说明 |
 | --- | --- | --- |
-| 灵动岛通知 · Notisland（液态玻璃背景） | `1.0-zh2-glass13` | 系统液态玻璃背景，清透 / 常规两种样式 |
+| 灵动岛通知 · Notisland（液态玻璃背景） | `1.0-zh2-glass14` | 系统液态玻璃背景，清透 / 常规两种样式 |
 | 状态栏胶囊 · 双卡胶囊 DuoBar | `1.2.4-zh14` | 电量、双卡信号、下载网速，宽度自适应 |
 
 ## 说明
@@ -25,6 +25,7 @@ https://raw.githubusercontent.com/AllenJhon/Plugins/main/repo.json
 - 玻璃不透明度 10–100%，默认 60%
 - 无高光描边，通知收回后不残留轮廓
 - 可隐藏充电时灵动岛「正在充电」横幅（设置开关，默认开）
+- 可隐藏耳机连接时灵动岛耳机动画（设置开关，默认开）
 - 关玻璃开关或关插件，恢复黑色灵动岛
 - 勿与原版 Notisland、GlassIsland 同时启用
 
