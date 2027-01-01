@@ -1,28 +1,42 @@
 # Allen插件源
 
-Notisland 液态玻璃背景（jinsb）
+Allen 的 jinsb 插件源，收录 2 个插件：Notisland 液态玻璃、双卡胶囊。
 
-灵动岛通知 Notisland（YangJiiii 版，★推荐）背景改为半透明液态玻璃，合并 Hann 的 GlassIsland 做法：对 `SBSystemApertureContainerView` 的两个 key-line 背景视图调用 SpringBoard 自带 `sbh_applyClearGlass` / `sbh_applyGlass`。
+## jinsb 源地址
 
-版本 `1.0-zh2-glass9`：半透明深色毛玻璃胶囊（blur + 深色填充 + 圆角，无高光描边）；通知收回 idle 时胶囊隐藏，不残留轮廓。
-
-## 设置
-- 液态玻璃背景：开关，默认开
-- 玻璃不透明度：10–100%，默认 60%
-- 玻璃样式：清透 / 常规，默认清透
-- 关玻璃开关或关插件，恢复黑色灵动岛
-
-勿与原版 Notisland、GlassIsland 同时启用。iOS 27。
-
-## jinsb 源
 ```
 https://raw.githubusercontent.com/AllenJhon/Plugins/main/repo.json
 ```
 
-来源：https://raw.githubusercontent.com/007over/jinsb-zh/main/repo.json
-包 SHA256：`69adca5cdc227e37843229653d4251f8b005d92a7db34aaaf5bacd345be224e3`
+在 jinsb「源」里添加上面的地址，下拉刷新即可。
 
 ## 插件列表
-- 灵动岛通知 · Notisland（液态玻璃背景）`1.0-zh2-glass9`
-- 状态栏胶囊 · ★最优 双卡胶囊 · DuoBar `1.2.4-zh7`（Lober26 · 007over汉化）：电量、双卡信号、Wi-Fi/蜂窝类型，电量环按电量变色、VPN 时网络文字/Wi-Fi 变绿；勿与其他 DuoBar 同时启用
-- 彩色角标 · ColorBadge `1.3.2-zh3`（YV5B0 · 007over汉化）：角标跟随 App 颜色（国产 App 色表 + 未收录取图标主色），也可统一颜色
+
+| 插件 | 版本 | 说明 |
+| --- | --- | --- |
+| 灵动岛通知 · Notisland（液态玻璃背景） | `1.0-zh2-glass11` | 系统液态玻璃背景，清透 / 常规两种样式 |
+| 状态栏胶囊 · 双卡胶囊 DuoBar | `1.2.4-zh12` | 电量、双卡信号、下载网速，宽度自适应 |
+
+## 说明
+
+### Notisland 液态玻璃
+
+- 使用系统 `UIGlassEffect` 真液态玻璃，清透（默认）/ 常规两种样式
+- 玻璃不透明度 10–100%，默认 60%
+- 无高光描边，通知收回后不残留轮廓
+- 关玻璃开关或关插件，恢复黑色灵动岛
+- 勿与原版 Notisland、GlassIsland 同时启用
+
+### 双卡胶囊
+
+- 电量百分比、充电⚡️、Wi-Fi / 蜂窝类型、双卡信号点
+- 胶囊内显示实时下载网速（可开关，刷新间隔 1–5 秒）
+- 胶囊宽度随内容自适应：充电图标、网速、百分比、网络文字增减时自动加长 / 缩短
+- 边框按原逻辑：按电量进度上色（充电或 >75% 绿、≤55% 黄、≤35% 橙、≤20% 红，其余青，低电量模式黄）
+- 勿与其他 DuoBar 同时启用
+
+## 其他
+
+- 适用 iOS 27，jinsb 插件
+- 插件为汉化 / 修改版，上游更新不会自动跟随，手动合并后在此源更新
+- 来源：007over 汉化合集
