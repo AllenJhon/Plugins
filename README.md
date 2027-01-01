@@ -25,4 +25,4 @@ https://raw.githubusercontent.com/AllenJhon/Plugins/main/repo.json
 ## 插件列表
 - 灵动岛通知 · Notisland（液态玻璃背景）`1.0-zh2-glass9`
 - 状态栏胶囊 · ★最优 双卡胶囊 · DuoBar `1.2.4-zh7`（Lober26 · 007over汉化）：电量、双卡信号、Wi-Fi/蜂窝类型，电量环按电量变色、VPN 时网络文字/Wi-Fi 变绿；勿与其他 DuoBar 同时启用
-- 彩色角标 · ColorBadge `1.3.2-zh2`（YV5B0 · 007over汉化）：角标跟随 App 颜色（国产 App 色表 + 未收录取图标主色），也可统一颜色
+- 彩色角标 · ColorBadge `1.3.2-zh3`（YV5B0 · 007over汉化）：角标跟随 App 颜色（国产 App 色表 + 未收录取图标主色），也可统一颜色
