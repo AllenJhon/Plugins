@@ -8,7 +8,7 @@
 //  * Once the element shows it, the hidden banner is let go: SpringBoard's next banner comes at once.
 //  * A tap on the element runs the banner's own action (else opens its app).
 // Every step is logged with "[Notisland]".
-const VERSION = "1.0-glass3";
+const VERSION = "1.0-glass4";
 
 const NATIVE_ID = "com.yangjiii.island.native";
 const CLIENT_ID = "com.yangjiii.island";
@@ -72,8 +72,9 @@ function hexColor(s) {
     const x = parseInt(h.slice(0, 6), 16), a = h.length === 8 ? parseInt(h.slice(6), 16) / 255 : 1;
     return rgb(((x >> 16) & 255) / 255, ((x >> 8) & 255) / 255, (x & 255) / 255, Math.max(0.15, a));
 }
+function boolPref(k) { const v = P(k); return v === true || v === 1 || v === "true" || v === "1"; }
 function loadSettings() {
-    cfg.big = !!P("nativeBig");
+    cfg.big = boolPref("nativeBig");
     cfg.hold = num("hold", 2, 10);
     cfg.titleSz = num("natTitle", 12, 20);
     cfg.bodySz = num("natBody", 11, 18);
@@ -83,7 +84,7 @@ function loadSettings() {
     cfg.bodyC = hexColor(P("natBodyColor")) || Q(white(), "colorWithAlphaComponent:", 0.7);
     cfg.nameC = hexColor(P("natNameColor"));
     cfg.nowText = String(P("nowText") || "").trim() || DEF.nowText;
-    cfg.glass = P("glass") !== false;
+    cfg.glass = boolPref("glass");
     cfg.glassOpacity = num("glassOpacity", 10, 100);
     cfg.glassStyle = P("glassStyle") === "常规" ? "常规" : "清透";
     say(`settings:${cfg.big ? " opens large," : ""} hold ${cfg.hold} s, title ${cfg.titleSz}, message ${cfg.bodySz}, ` +
@@ -697,7 +698,7 @@ function runTest(retry) {
     let ok = false;
     try { ok = natPresent(natIconGet(bid, 2), "Notisland", white(), "Notisland", msg, cfg.hold, null, bid, "test"); }
     catch (e) { say(`test: ${e}`); }
-    if (ok) testN++;
+    if (ok) { testN++; after(0.35, glassApply); }   // element opening repaints the background
     else if (!retry) after(1, () => runTest(true));   // coordinator not ready yet: once more
     else say("test: not shown");
     return ok;
@@ -711,12 +712,19 @@ function offAll() {
 }
 
 
-// ---------------------------------------------------------------- liquid-glass background (from GlassIsland by Hann)
-// The island's black body is drawn by SBSystemApertureContainerView's two
-// key-line views; SpringBoard's own sbh_applyClearGlass / sbh_applyGlass
-// puts Liquid Glass on them. Turning the glass switch (or the plugin) off
-// removes the glass and restores full opacity.
+// ---------------------------------------------------------------- liquid-glass background
+// GlassIsland by Hann, completed after khanhduytran0/aintuitweaks
+// LiquidGlassDynamicIsland. Glass on the two key-line views alone leaves the
+// island black: the container background view still paints opaque black and
+// the gain map keeps it that way. All three parts are needed:
+//  1. clear _containerBackgroundParent's background view (the black body),
+//  2. an invisible _SBGainMapView + CAGainMapLayer disableUpdateMask hook,
+//  3. sbh_applyClearGlass / sbh_applyGlass on the key-line views.
+// Turning the glass switch (or the plugin) off restores all three.
 let glassOn = true, glassStyleApplied = null, glassTold = "";
+let apertureVC = null, gainMapView = null;
+const glassSaved = [];                     // {view, color} black fills we cleared
+function glassWant() { return glassOn && cfg.glass; }
 function keyLineViews(container) {
     const out = [];
     for (const key of ["_lightBkgKeyLineView", "_darkBkgKeyLineView"]) {
@@ -726,8 +734,7 @@ function keyLineViews(container) {
     return out;
 }
 function glassStyleView(v) {
-    const want = glassOn && cfg.glass;
-    if (want) {
+    if (glassWant()) {
         if (glassStyleApplied && glassStyleApplied !== cfg.glassStyle && Q(v, "sbh_hasGlass") === true)
             Q(v, "sbh_removeGlass");
         if (Q(v, "sbh_hasGlass") !== true)
@@ -738,24 +745,114 @@ function glassStyleView(v) {
         Q(v, "setAlpha:", 1);
     }
 }
-function glassApply() {
+function isBlackFill(c) {
+    if (!c) return false;
+    const t = String(c);
+    return /GrayColorSpace 0 1$/.test(t) || /(?:SRGB|DisplayP3)ColorSpace 0 0 0 1$/.test(t);
+}
+function clearBlackFill(v) {
+    if (!v) return 0;
+    const c = Q(v, "backgroundColor");
+    if (!isBlackFill(c)) return 0;
+    if (!glassSaved.some(r => same(r.view, v))) glassSaved.push({ view: v, color: c });
+    Q(v, "setBackgroundColor:", null);
+    Q(v, "setOpaque:", false);
+    return 1;
+}
+function findApertureVC(container) {
+    if (apertureVC && Q(Q(apertureVC, "view"), "window")) return apertureVC;
+    const win = container ? Q(container, "window") : null;
+    const root = win ? Q(win, "rootViewController") : null;
+    const queue = root ? [root] : [];
+    while (queue.length) {
+        const vc = queue.shift();
+        if (cname(vc) === "SBSystemApertureViewController") { apertureVC = vc; return vc; }
+        for (const kid of list(Q(vc, "childViewControllers"))) queue.push(kid);
+    }
+    return null;
+}
+function containerBackground(vc) {
+    for (const key of ["_containerBackgroundParent", "containerBackgroundParent"])
+        { const v = Q(vc, "valueForKey:", key); if (v) return v; }
+    return null;
+}
+function clearContainerBackground(container) {
+    const vc = findApertureVC(container);
+    if (!vc) return 0;
     let n = 0;
+    const parent = containerBackground(vc);
+    if (parent) {
+        const subs = list(Q(parent, "subviews"));
+        // upstream: subviews[1] is the background parent, its first subview
+        // paints the black body; clear that, and any black fill beside it
+        if (subs.length >= 2) {
+            Q(subs[1], "setClipsToBounds:", false);
+            for (const v of list(Q(subs[1], "subviews"))) n += clearBlackFill(v);
+        }
+        n += clearBlackFill(parent);
+        for (const v of subs) n += clearBlackFill(v);
+    }
+    // backdrop decorations in the aperture window paint black too
+    const win = Q(Q(vc, "view"), "window");
+    if (container) n += clearBlackFill(container);
+    if (win) for (const name of ["_SBSystemApertureMagiciansCurtainView",
+            "_SBSystemApertureBackgroundView", "_SBSystemApertureContainerBackgroundView",
+            "_SBSystemApertureContainerViewContentView"])
+        for (const v of list(views(name))) if (same(Q(v, "window"), win)) n += clearBlackFill(v);
+    if (glassWant()) ensureGainMap(vc); else removeGainMap();
+    return n;
+}
+function ensureGainMap(vc) {
+    if (gainMapView && Q(gainMapView, "superview")) return;
+    const host = Q(vc, "view");
+    if (!host) return;
+    gainMapView = M(alloc("_SBGainMapView"), "initWithFrame:", [0, 0, 1, 1]);
+    if (!gainMapView) { say("glass: no _SBGainMapView"); return; }
+    Q(Q(gainMapView, "layer"), "setDisableUpdateMask:", 0xffffffff);
+    Q(host, "addSubview:", gainMapView);
+    say("glass: gain map view added");
+}
+function removeGainMap() {
+    if (gainMapView) { Q(gainMapView, "removeFromSuperview"); gainMapView = null; }
+}
+function restoreGlassSaved() {
+    for (const r of glassSaved.splice(0)) { Q(r.view, "setBackgroundColor:", r.color); Q(r.view, "setOpaque:", true); }
+    removeGainMap();
+}
+hook("CAGainMapLayer", "setDisableUpdateMask:", (self, orig, mode) => {
+    if (!glassWant()) { orig(mode); return; }
+    orig(mode === 0xffffffff ? 0 : (mode | 0xffff) >>> 0);
+});
+hook("SBSystemApertureViewController", "viewDidAppear:", (self, orig, animated) => {
+    orig(animated);
+    apertureVC = self;
+    after(1, () => { try { glassApply(); } catch (e) { say(`glass: ${e}`); } });
+});
+function glassApply() {
+    let n = 0, bg = 0;
     try {
-        for (const c of list(views("SBSystemApertureContainerView")))
+        const containers = list(views("SBSystemApertureContainerView"));
+        for (const c of containers) {
             for (const v of keyLineViews(c)) { glassStyleView(v); n++; }
+            if (glassWant()) bg += clearContainerBackground(c);
+        }
+        if (!glassWant()) restoreGlassSaved();
     } catch (e) { say(`glass: ${e}`); }
-    glassStyleApplied = (glassOn && cfg.glass) ? cfg.glassStyle : null;
-    const told = `${n}/${glassOn && cfg.glass ? cfg.glassStyle + " " + cfg.glassOpacity + "%" : "off"}`;
-    if (told !== glassTold) { glassTold = told; say(`glass background: ${told}, ${n} key-line views`); }
+    glassStyleApplied = glassWant() ? cfg.glassStyle : null;
+    const told = `${n} keyline, ${bg} bg cleared, gainmap ${gainMapView ? "yes" : "no"}/` +
+        `${glassWant() ? cfg.glassStyle + " " + cfg.glassOpacity + "%" : "off"}`;
+    if (told !== glassTold) { glassTold = told; say(`glass background: ${told}`); }
     return n;
 }
 hook("SBSystemApertureContainerView", "_updateShadowStyleIfNeeded", (self, orig) => {
     orig();
     for (const v of keyLineViews(self)) glassStyleView(v);
+    if (glassWant()) clearContainerBackground(self);
 });
 hook("SBSystemApertureContainerView", "setKeyLineMode:", (self, orig, mode) => {
     orig(mode);
     for (const v of keyLineViews(self)) glassStyleView(v);
+    if (glassWant()) clearContainerBackground(self);
 });
 
 // ---------------------------------------------------------------- hooks
