@@ -8,7 +8,7 @@
 //  * Once the element shows it, the hidden banner is let go: SpringBoard's next banner comes at once.
 //  * A tap on the element runs the banner's own action (else opens its app).
 // Every step is logged with "[Notisland]".
-const VERSION = "1.0-glass8";
+const VERSION = "1.0-glass9";
 
 const NATIVE_ID = "com.yangjiii.island.native";
 const CLIENT_ID = "com.yangjiii.island";
@@ -738,7 +738,7 @@ function keyLineViews(container) {
     return out;
 }
 // Dark frosted capsule: a blur effect view pinned inside each key-line view,
-// dark translucent fill over it, highlight rim, fully rounded ends. The
+// dark translucent fill over it, no highlight rim, fully rounded ends. The
 // opacity slider is the dark fill strength; 清透 is lighter than 常规.
 const CAPSULE_TAG = 0x474c4153;
 function capsuleIn(v) {
@@ -776,14 +776,11 @@ function styleCapsule(v) {
         say("glass: dark frosted capsule added");
     }
     Q(cap, "setHidden:", false);
-    // Highlight rim without CALayer borderColor: passing a CGColor through
-    // the jinsb bridge crashes SpringBoard. Inset the capsule by 1pt while
-    // shown and paint the key-line view behind it translucent white, which
-    // leaves exactly that 1pt rim visible; at idle the capsule is full-size
-    // again and the backing is cleared, so no outline is left behind.
-    const inset = 1;
-    Q(cap, "setFrame:", [inset, inset, b[2] - inset * 2, b[3] - inset * 2]);
-    Q(v, "setBackgroundColor:", rgb(1, 1, 1, 0.38));
+    // No highlight rim at all: capsule is full-size and the key-line view
+    // behind it stays clear, so no outline shows shown or at idle.
+    const inset = 0;
+    Q(cap, "setFrame:", [0, 0, b[2], b[3]]);
+    Q(v, "setBackgroundColor:", null);
     const dark = (cfg.glassOpacity / 100) * (cfg.glassStyle === "常规" ? 0.85 : 0.55);
     Q(cap, "setBackgroundColor:", rgb(0.05, 0.05, 0.07, dark));
     const layer = Q(cap, "layer"), radius = Math.min(b[2], b[3]) / 2;
@@ -802,14 +799,12 @@ function removeCapsule(v) {
 }
 function glassStyleView(v) {
     if (glassWant()) {
-        if (capsuleActive(v)) {
-            if (Q(v, "sbh_hasGlass") !== true) Q(v, "sbh_applyGlass");
-            Q(v, "setAlpha:", 1);
-        } else if (Q(v, "sbh_hasGlass") === true) {
-            Q(v, "sbh_removeGlass");   // its rim is the leftover outline at idle
-        }
+        // Never sbh_applyGlass: its rim is a highlight outline. The frosted
+        // capsule alone is the background; strip any glass left by old builds.
+        if (Q(v, "sbh_hasGlass") === true) Q(v, "sbh_removeGlass");
+        if (capsuleActive(v)) Q(v, "setAlpha:", 1);
         clearBlackFill(v);          // opaque black under the blur would kill the frost
-        styleCapsule(v);            // border only while shown, none at idle
+        styleCapsule(v);            // frosted capsule, no rim ever
     } else {
         removeCapsule(v);
         Q(v, "setBackgroundColor:", null);   // drop the highlight-rim backing
