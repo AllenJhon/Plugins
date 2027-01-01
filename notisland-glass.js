@@ -8,7 +8,7 @@
 //  * Once the element shows it, the hidden banner is let go: SpringBoard's next banner comes at once.
 //  * A tap on the element runs the banner's own action (else opens its app).
 // Every step is logged with "[Notisland]".
-const VERSION = "1.0-glass2";
+const VERSION = "1.0-glass3";
 
 const NATIVE_ID = "com.yangjiii.island.native";
 const CLIENT_ID = "com.yangjiii.island";
@@ -690,11 +690,17 @@ function natTapped(eid) {
 
 // the "Test" switch: a sample in the element, opened large as a real one; again while it is open, the new text goes in
 let testN = 0;
-function runTest() {
-    const msg = (testN++ % 2) ? "A slightly longer message, to see whether two lines fit and nothing is cut off." : "Notisland is running 👋";
+function runTest(retry) {
+    const msg = (testN % 2) ? "A slightly longer message, to see whether two lines fit and nothing is cut off." : "Notisland is running 👋";
     const bid = "com.apple.Preferences";
     say("test");
-    natPresent(natIconGet(bid, 2), "Notisland", white(), "Notisland", msg, cfg.hold, null, bid, "test");
+    let ok = false;
+    try { ok = natPresent(natIconGet(bid, 2), "Notisland", white(), "Notisland", msg, cfg.hold, null, bid, "test"); }
+    catch (e) { say(`test: ${e}`); }
+    if (ok) testN++;
+    else if (!retry) after(1, () => runTest(true));   // coordinator not ready yet: once more
+    else say("test: not shown");
+    return ok;
 }
 
 function offAll() {
@@ -787,20 +793,30 @@ loadSettings();
 glassApply();
 after(2, glassApply);
 every(5, glassApply);
-// the test switch must fire on every flip: normalise the pref value (it may
-// come back as a string/number) and also poll it, in case the prefs callback
-// is missed (toggled while the script was reloading, callback not delivered)
+// The test switch is a trigger, not a level: it must fire when turned on and
+// then reset itself, or it latches. Latched on across an install/reload, the
+// old flip check initialised lastTest to true and no later toggle produced an
+// "on" edge, so the sample never showed. Normalise the pref value (it may
+// come back as a string/number), poll as well as listen, fire only on the
+// on edge, and setPref it back off so every turn-on is a fresh trigger.
 function testOn() { const v = P("test"); return v === true || v === 1 || v === "true" || v === "1"; }
-let lastTest = testOn();
+let lastTest = false, testResetting = false;
 function checkTest() {
     const t = testOn();
-    if (t !== lastTest) { lastTest = t; runTest(); }
+    if (t && !lastTest && !testResetting) {
+        lastTest = true;
+        runTest();
+        testResetting = true;
+        try { setPref("test", false); } catch (e) { say(`test reset: ${e}`); }
+        after(0.5, () => { testResetting = false; lastTest = testOn(); });
+    } else if (!t) lastTest = false;
 }
 onPrefs(() => {
     try { loadSettings(); glassApply(); } catch (e) { say(`prefs: ${e}`); }
     checkTest();
 });
 every(1, checkTest);
+if (testOn()) after(1.5, checkTest);   // latched on from before: fire once, then reset
 onSwitch(on => { glassOn = on; if (on) loadSettings(); else offAll(); glassApply(); });
 say(`ready ${VERSION}: hooks appear ${hAppear}, disappear ${hDisappear}, did appear ${hDidAppear}, did disappear ${hasDidDisappear}, ` +
     `long look ${hLongLook}, tap ${hTap}${hAppear && hDisappear ? "" : " - banners are not seen, only the test works"}; ${device.model}, @${scale}x`);
