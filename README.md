@@ -14,15 +14,15 @@ https://raw.githubusercontent.com/AllenJhon/Plugins/main/repo.json
 
 | 插件 | 版本 | 说明 |
 | --- | --- | --- |
-| 灵动岛通知 · Notisland（液态玻璃背景） | `1.0-zh2-glass24` | 清透液态玻璃（苹果官方 UIGlassEffect clear + 35%暗层（苹果官方），隐藏黑体；glass24 修 setBackgroundColor: 崩溃），只上下缩小高度（满屏宽保留），微信头像，禁止一切实时活动，巡检降频降热 |
+| 灵动岛通知 · Notisland（液态玻璃背景） | `1.0-zh2-glass25` | 清透液态玻璃（参考007over Dynamic Liquid Glass：背景父层alpha=0去黑底 + 容器底层玻璃层，UIGlassEffect clear + 22%暗层），只上下缩小高度（满屏宽保留），微信头像，禁止一切实时活动，巡检降频降热 |
 | 状态栏胶囊 · 双卡胶囊 DuoBar | `1.2.4-zh30` | 换回合并上游三合一之前的 zh18 居中版 + 实时下载网速（内容整体居中、随内容自适应宽度） |
 
 ## 说明
 
 ### Notisland 液态玻璃
 
-- 使用系统 `UIGlassEffect` 清透液态玻璃（clear，按苹果官方：无染色、可交互）
-- 固定约 22% 暗层保文字可读，通知时隐藏灵动岛黑体视图
+- 参考007over Dynamic Liquid Glass清透逻辑：通知时背景父层alpha=0去掉黑底/幕布/gainmap，玻璃层放容器底层
+- 系统 `UIGlassEffect` clear无染色、深色override，固定约22%暗层保文字可读
 - 无高光描边，通知收回后不残留轮廓
 - 紧凑高度默认开：只上下缩小、满屏宽保留不收窄；标题12/内容11/图标18/大图标20、内容一行，标题与内容各限一行高，通知岛更矮
 - 微信等通讯通知显示推送自带发送者头像（右下应用角标），无头像用应用图标
