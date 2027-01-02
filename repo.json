@@ -38,12 +38,12 @@
     {
       "id": "local.allen.netspeed",
       "name": "实时网速 · NetSpeed",
-      "version": "1.0-zh1",
+      "version": "1.0-zh2",
       "author": "Allen",
-      "description": "单独的实时网速悬浮插件:显示在任何应用层上(桌面、应用内、横屏全屏都可见),自由拖动到任意位置、松手固定并记住位置,随屏幕旋转保持正向。默认只显示下载网速、1 秒实时刷新(可调 1–5 秒,可开上传两行显示);颜色可调(绿色/白色/黑色/蓝色/青色/黄色/橙色/粉色/紫色/红色/自定义 #RRGGBB),大小可调(70–160%),背景底框与不透明度可调;可开松手吸附边缘、可锁定位置防误拖,锁屏默认隐藏。窗口只占胶囊大小,胶囊外触摸照常落到应用;只在网速文字变化时改字,不刷日志。与双卡胶囊里的网速、NetHUD、TrollSpeed 类重复显示时,关掉其中一个即可。",
+      "description": "单独的实时网速悬浮插件:显示在任何应用层上(桌面、应用内、横屏全屏都可见),自由拖动到任意位置、松手固定并记住位置,随应用旋转保持正向,旋转动画跟系统同步不跳。默认只显示下载网速、1 秒实时刷新(可调 1–5 秒,可开上传两行显示);颜色可调(绿色/白色/黑色/蓝色/青色/黄色/橙色/粉色/紫色/红色/自定义 #RRGGBB),大小可调(70–160%),背景底框与不透明度可调;可开松手吸附边缘、可锁定位置防误拖,锁屏默认隐藏。窗口只占胶囊大小,胶囊外触摸照常落到应用;只在网速文字变化时改字,不刷日志。与双卡胶囊里的网速、NetHUD、TrollSpeed 类重复显示时,关掉其中一个即可。",
       "section": "01 状态栏与灵动岛",
-      "file": "packages/local.allen.netspeed-1.0-zh1.json?v=9397a6fa",
-      "sha256": "9397a6faf295d8d2194163ea6f9510bcaddd8c21593ff398d797a51a1b2a13a4",
+      "file": "packages/local.allen.netspeed-1.0-zh2.json?v=1555b85c",
+      "sha256": "1555b85cbee675be532485bb2bc6c5f8a16b22f4e6f2dbc38a1f068be827a97a",
       "iconData": "iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAYAAAA9zQYyAAADsElEQVR42u3cy00cQRiF0emSI0CIJTE4CEjFYXjhMJwKBEEMLBEiBby0NbJkz6O66r91ztILz+vzdTHM9OEAAACcYpv1jt3c3X56eeb28fa+CVrAAk8NWsTiLh+0iMUdEbSQ2SPsTcgkhd3ETNKxcxMySWvdxEzSWjcxkxT1JmSSjiBNzCStdRMzSVE3MZMUdfPUkaTt+a8HenfWxExS1E3MJEXtDM2aZ2jrTIWVbmImKWpHDtY6clhnKq20hWadhbbOVFtpC81aZ2iICNpxg4rHDguNIwfManPcOM/900P323h9fPZE/8PxdxAtNI4cIGgYEbTzM5Uc92qhceQAQYOgQdAIGgQNggZBg6ARNAgaBA1dfOnxl357+bH7A/n59btXk+sv9IiYR94uwUGPjkrUtLSYRC1oEDQIGgQNA4Ke5X1g70cLOiYmMdNSohIzh0OnX32LCz8UgqBB0AgaBA2CBkGDoBE0CBoEDYKGmOty/C8fnLLQMTFXuH9MFHSVWEQt6LhIRC1oEDQIGgQNgdflSL2/DFjoKpGIWdAxsYg5m+tyEGU7/oObu9vPyg/o/unBq3qi18fn0vf/4+1963bk8OJ4vqLO0CBoq+N5ErSoPT+LHTlEvd7z4gyNoK2R50PQXkTPg6C9mB6/oHGGtlIed4Yun+XY4wuol3wAaqXPe6wQc9fPcuz1bepLbmeVxVrxf6TS1+VwKQK6BT0qrnNvN329Vv15Yel3OVJf9JXfovS2HYK2Zh6PoEXgcVQKetQXY691u9VjEHOHhd47at8up/uRY6/IetxO1ZWzzr/FXcbgGir9alzM4ZcxWCkSMe9w5ABBWz/rLOh1oxGzoBE0M66hdRZ0TERiFnRMTGIWNIJmxpW0zoKOiUvMgo6JTMyCRtDMuJ7WWdAxUYtZ0DFRi1nQIOgZV9U6CzomajELGgQ940pbZ0HHRC1mQcdELWZBg6BnXGnrLOiYqMUs6JioxSxoEPSMK22d+3P1Ucpz9VHWOXL8WTtUWmcLjR8KQdAwMmjnaCqeny00jhxQMmjHDqodNyw0jhxQNmjHDiodNyw06x05rDRV1tlCs+YPhVaaCut80kKLmtljduRgzSOHlabCOp+10KJm1pjPPnKImhljdoZm7TO0lWbmdb54oUXNTDFf5cghamaJ+XD4y5WTLuGqS4wexjbjnULMUwQtakb30jU+RxD2Hr5W8U4j5iELba3Ze+B2X1BhCzkqaHGLODZocYs4NmiBCxgAoIhfZCqkUNQxdCoAAAAASUVORK5CYII="
     }
   ]
