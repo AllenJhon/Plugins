@@ -14,7 +14,7 @@ https://raw.githubusercontent.com/AllenJhon/Plugins/main/repo.json
 
 | 插件 | 版本 | 说明 |
 | --- | --- | --- |
-| 灵动岛通知 · Notisland（液态玻璃背景） | `1.0-zh2-glass23` | 清透液态玻璃（苹果官方 UIGlassEffect clear + 22%暗层，隐藏黑体；glass23 修 setBackgroundColor: 崩溃），只上下缩小高度（满屏宽保留），微信头像，禁止一切实时活动，巡检降频降热 |
+| 灵动岛通知 · Notisland（液态玻璃背景） | `1.0-zh2-glass24` | 清透液态玻璃（苹果官方 UIGlassEffect clear + 35%暗层（苹果官方），隐藏黑体；glass24 修 setBackgroundColor: 崩溃），只上下缩小高度（满屏宽保留），微信头像，禁止一切实时活动，巡检降频降热 |
 | 状态栏胶囊 · 双卡胶囊 DuoBar | `1.2.4-zh30` | 换回合并上游三合一之前的 zh18 居中版 + 实时下载网速（内容整体居中、随内容自适应宽度） |
 
 ## 说明
