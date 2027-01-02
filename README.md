@@ -14,8 +14,8 @@ https://raw.githubusercontent.com/AllenJhon/Plugins/main/repo.json
 
 | 插件 | 版本 | 说明 |
 | --- | --- | --- |
-| 灵动岛通知 · Notisland（液态玻璃背景） | `1.0-zh2-glass25` | 清透液态玻璃（参考007over Dynamic Liquid Glass：背景父层alpha=0去黑底 + 容器底层玻璃层，UIGlassEffect clear + 22%暗层），只上下缩小高度（满屏宽保留），微信头像，禁止一切实时活动，巡检降频降热 |
-| 状态栏胶囊 · 双卡胶囊 DuoBar | `1.2.4-zh30` | 换回合并上游三合一之前的 zh18 居中版 + 实时下载网速（内容整体居中、随内容自适应宽度） |
+| 灵动岛通知 · Notisland（液态玻璃背景） | `1.0-zh2-glass26` | 清透液态玻璃（参考007over Dynamic Liquid Glass：背景父层alpha=0去黑底 + 容器底层玻璃层，UIGlassEffect clear + 22%暗层），只上下缩小高度（满屏宽保留），微信头像，禁止一切实时活动，巡检降频降热 |
+| 状态栏胶囊 · 双卡胶囊 DuoBar | `1.2.4-zh31` | 换回合并上游三合一之前的 zh18 居中版 + 实时下载网速（内容整体居中、随内容自适应宽度） |
 
 ## 说明
 
@@ -37,7 +37,7 @@ https://raw.githubusercontent.com/AllenJhon/Plugins/main/repo.json
 
 ### 双卡胶囊
 
-- zh30 换回合并上游三合一之前的 zh18 版（仅版本号递增以便更新），保留实时下载网速
+- zh31 = zh18 底子（不带三合一）+ zh26 降频降热移植（日志节流/Wi-Fi防抖/巡检20s/VPN缓存/网速分桶），保留实时下载网速
 - 电量百分比、充电⚡️、Wi-Fi / 蜂窝类型、双卡信号点分两排
 - 胶囊内全部内容整体居中，左右留白相等；网速字体 10pt，可开关，刷新间隔 1–5 秒
 - 胶囊随内容自适应加长 / 缩短，满电 / 停充 / 拔线⚡️消失并缩宽
